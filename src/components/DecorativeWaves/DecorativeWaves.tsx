@@ -1,0 +1,98 @@
+import { motion, useInView, useScroll, useTransform, type MotionValue } from "motion/react";
+import { useRef } from "react";
+
+import * as s from "./DecorativeWaves.css";
+
+type DecorativeWavesProps = {
+  lines?: number;
+  side?: "left" | "right";
+  dark?: boolean;
+};
+
+const getWavePath = (
+  index: number,
+  phase = 0,
+  side: "left" | "right" = "left",
+) => {
+  const y = 80 + index * 42;
+
+  const wave1 = 82;
+  const wave2 = 34;
+  const wave3 = 108;
+
+  if (side === "right") {
+    return `
+      M 1420 ${y}
+
+      C 1200 ${y + Math.sin(index * 0.8 + phase) * wave1}
+        1190 ${y - Math.cos(index * 0.4 + phase) * wave2}
+        1010 ${y}
+
+      S 740 ${y + Math.sin(index * 0.65 + phase) * wave3}
+        520 ${y - Math.cos(index * 0.7 + phase) * wave2}
+
+      S 320 ${y + Math.sin(index * 0.9 + phase) * wave1}
+        20 ${y}
+    `;
+  }
+
+  return `
+    M 20 ${y}
+
+    C 120 ${y + Math.sin(index * 0.8 + phase) * wave1}
+      250 ${y - Math.cos(index * 0.4 + phase) * wave2}
+      430 ${y}
+
+    S 700 ${y + Math.sin(index * 0.65 + phase) * wave3}
+      920 ${y - Math.cos(index * 0.7 + phase) * wave2}
+
+    S 1120 ${y + Math.sin(index * 0.9 + phase) * wave1}
+      1420 ${y}
+  `;
+};
+
+function WaveLine({ index, side, dark, isInView, progress }: { index: number; side: "left" | "right"; dark: boolean; isInView: boolean; progress: MotionValue<number> }) {
+  const start = index * 0.055;
+  const end = start + 0.55;
+  const current = getWavePath(index, 0, side);
+  const pathLength = useTransform(progress, [start, end], [0, 1]);
+  const opacity = useTransform(progress, [start, start + 0.12, end], dark ? [0, 0.9, 0.8] : [0, 0.55, 0.42]);
+  return <motion.path className={dark ? s.lineDark : s.line} d={current} style={{ pathLength, opacity }}
+    animate={{ d: isInView ? [current, getWavePath(index, 0.7, side), getWavePath(index, 1.4, side), current] : current }}
+    transition={isInView ? { duration: 7 + index * 0.35, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} />;
+}
+
+export const DecorativeWaves = ({ lines = 2, side = "left", dark = false }: DecorativeWavesProps) => {
+  const ref = useRef<HTMLElement | null>(null);
+  const isInView = useInView(ref, { initial: true });
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start end", "end start"],
+  });
+
+  const yValue = useTransform(scrollYProgress, [0, 1], [80, -80]);
+  const y = useTransform(yValue, (value) =>
+    window.innerWidth >= 1600 ? `${value}px` : `${value / 16}dvw`,
+  );
+
+  const rotate = useTransform(scrollYProgress, [0, 0.5, 1], [-1.5, 1, -0.8]);
+
+  const scaleY = useTransform(scrollYProgress, [0, 0.5, 1], [0.9, 1.08, 0.95]);
+
+  return (
+    <motion.section
+      ref={ref}
+      className={dark ? s.finalContainer : s.container}
+      style={{ y, rotate, scaleY }}
+    >
+      <motion.svg
+        className={dark ? s.finalWaves : s.waves}
+        viewBox="0 0 1440 420"
+        preserveAspectRatio="none"
+      >
+        {Array.from({ length: lines }, (_, index) => <WaveLine key={index} index={index} side={side} dark={dark} isInView={isInView} progress={scrollYProgress} />)}
+      </motion.svg>
+    </motion.section>
+  );
+};

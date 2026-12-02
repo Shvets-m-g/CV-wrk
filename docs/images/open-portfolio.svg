@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 160" role="img" aria-labelledby="title">
+  <title id="title">Open my portfolio</title>
+  <rect x="22" y="24" width="680" height="118" fill="#d785b6"/>
+  <rect x="10" y="12" width="680" height="118" fill="#f9b9dd"/>
+  <rect x="35" y="52" width="18" height="18" fill="#c68be9"/>
+  <rect x="61" y="76" width="12" height="12" fill="#f292c4"/>
+  <rect x="647" y="52" width="18" height="18" fill="#c68be9"/>
+  <rect x="627" y="76" width="12" height="12" fill="#f292c4"/>
+  <text x="350" y="84" text-anchor="middle" dominant-baseline="middle" fill="#302647" font-family="Trebuchet MS, Arial, sans-serif" font-size="56" font-weight="700">Open my portfolio</text>
+</svg>
