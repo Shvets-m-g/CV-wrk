@@ -27,7 +27,7 @@ globalStyle(`${pageContainer}::before`, {
   opacity: 0.024,
   height: "100%",
   width: "100%",
-  background: `url('@/assets/images/texture-2-optimized.jpg') no-repeat center / cover`,
+  background: `url('@/assets/images/texture-2.jpg') no-repeat center / cover`,
 });
 
 export const introEdge = style({
