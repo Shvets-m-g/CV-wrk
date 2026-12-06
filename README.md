@@ -1,6 +1,6 @@
 # Marina Shvets | Frontend Developer
 
-[![Open my portfolio](docs/images/open-portfolio.svg)](https://marynashvets.com)
+[![Open my portfolio](docs/images/open-portfolio.svg)](https://shvetsmarina.com)
 
 Hello, I'm a frontend developer who likes **coding, design and animated interfaces**.
 Welcome to me CV and thanks for an attention :)
