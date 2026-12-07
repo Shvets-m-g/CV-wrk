@@ -51,15 +51,15 @@ const getWavePath = (
   `;
 };
 
-function WaveLine({ index, side, dark, isInView, progress, shouldMorph }: { index: number; side: "left" | "right"; dark: boolean; isInView: boolean; progress: MotionValue<number>; shouldMorph: boolean }) {
+function WaveLine({ index, side, dark, isInView, progress }: { index: number; side: "left" | "right"; dark: boolean; isInView: boolean; progress: MotionValue<number> }) {
   const start = index * 0.055;
   const end = start + 0.55;
   const current = getWavePath(index, 0, side);
   const pathLength = useTransform(progress, [start, end], [0, 1]);
   const opacity = useTransform(progress, [start, start + 0.12, end], dark ? [0, 0.9, 0.8] : [0, 0.55, 0.42]);
   return <motion.path className={dark ? s.lineDark : s.line} d={current} style={{ pathLength, opacity }}
-    animate={{ d: isInView && shouldMorph ? [current, getWavePath(index, 0.7, side), getWavePath(index, 1.4, side), current] : current }}
-    transition={isInView && shouldMorph ? { duration: 7 + index * 0.35, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} />;
+    animate={{ d: isInView ? [current, getWavePath(index, 0.7, side), getWavePath(index, 1.4, side), current] : current }}
+    transition={isInView ? { duration: 7 + index * 0.35, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} />;
 }
 
 export const DecorativeWaves = ({ lines = 2, side = "left", dark = false }: DecorativeWavesProps) => {
@@ -103,7 +103,7 @@ export const DecorativeWaves = ({ lines = 2, side = "left", dark = false }: Deco
         viewBox="0 0 1440 420"
         preserveAspectRatio="none"
       >
-        {Array.from({ length: lines }, (_, index) => <WaveLine key={index} index={index} side={side} dark={dark} isInView={isInView} progress={isTouchDevice ? smoothProgress : scrollYProgress} shouldMorph={!isTouchDevice} />)}
+        {Array.from({ length: lines }, (_, index) => <WaveLine key={index} index={index} side={side} dark={dark} isInView={isInView} progress={isTouchDevice ? smoothProgress : scrollYProgress} />)}
       </motion.svg>
     </motion.section>
   );
