@@ -1,4 +1,4 @@
-import { motion, useInView, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import * as s from "./DecorativeWaves.css";
@@ -57,9 +57,24 @@ function WaveLine({ index, side, dark, isInView, progress }: { index: number; si
   const current = getWavePath(index, 0, side);
   const pathLength = useTransform(progress, [start, end], [0, 1]);
   const opacity = useTransform(progress, [start, start + 0.12, end], dark ? [0, 0.9, 0.8] : [0, 0.55, 0.42]);
-  return <motion.path className={dark ? s.lineDark : s.line} d={current} style={{ pathLength, opacity }}
-    animate={{ d: isInView ? [current, getWavePath(index, 0.7, side), getWavePath(index, 1.4, side), current] : current }}
-    transition={isInView ? { duration: 7 + index * 0.35, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} />;
+  const path = useMotionValue(current);
+
+  useEffect(() => {
+    path.set(current);
+    if (!isInView) return;
+
+    const controls = animate(path, [current, getWavePath(index, 0.7, side), getWavePath(index, 1.4, side), current], {
+      duration: 7 + index * 0.35,
+      repeat: Infinity,
+      ease: "easeInOut",
+    });
+    return () => controls.stop();
+  }, [current, index, isInView, path, side]);
+
+  return <>
+    <motion.path className={dark ? s.lineSecondaryDark : s.lineSecondary} d={path} style={{ pathLength, opacity }} />
+    <motion.path className={dark ? s.lineDark : s.line} d={path} style={{ pathLength, opacity }} />
+  </>;
 }
 
 export const DecorativeWaves = ({ lines = 2, side = "left", dark = false }: DecorativeWavesProps) => {

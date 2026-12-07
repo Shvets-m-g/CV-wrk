@@ -63,9 +63,7 @@ export const line = style({
   strokeLinecap: "round",
 
   ...adaptive({
-    desktop: { filter: `drop-shadow(0 8px 0 ${vars.color.waveBlue})` },
-    belowDesktop: { filter: `drop-shadow(0 ${dvw.desktop(8)} 0 ${vars.color.waveBlue})` },
-    sm: { strokeWidth: 12, filter: `drop-shadow(0 ${dvw.sm(16)} 0 #594fe0)` },
+    sm: { strokeWidth: 12 },
   }),
 });
 
@@ -73,10 +71,22 @@ export const lineDark = style([
   line,
   {
     stroke: vars.color.text,
+  },
+]);
+
+export const lineSecondary = style([
+  line,
+  {
+    stroke: vars.color.waveBlue,
     ...adaptive({
-      desktop: { filter: `drop-shadow(0 8px 0 ${vars.color.violet})` },
-      belowDesktop: { filter: `drop-shadow(0 ${dvw.desktop(8)} 0 ${vars.color.violet})` },
-      sm: { filter: `drop-shadow(0 ${dvw.sm(16)} 0 ${vars.color.violet})` },
+      desktop: { transform: "translateY(8px)" },
+      belowDesktop: { transform: "translateY(8px)" },
+      sm: { stroke: "#594fe0", transform: "translateY(42px)" },
     }),
   },
 ]);
+
+export const lineSecondaryDark = style([lineSecondary, {
+  stroke: vars.color.violet,
+  ...adaptive({ sm: { stroke: vars.color.violet } }),
+}]);
