@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef } from "react";
 
 import {
   motion,
@@ -14,11 +14,7 @@ import { heroConfig, transitionConfig } from "../../data/portfolioConfig";
 import * as s from "./IntroSection.css";
 import { HeroVisual } from "../HeroScene/HeroVisual";
 
-function IntroSection({
-  introRef,
-}: {
-  introRef: RefObject<HTMLElement | null>;
-}) {
+function IntroSection() {
   const { scrollYProgress } = useScroll();
   const heroRef = useRef<HTMLElement>(null);
   const introEdgeRef = useRef<HTMLDivElement>(null);
@@ -103,7 +99,7 @@ function IntroSection({
   return (
     <div className={s.intro}>
       <div className={s.pageContainer}>
-        <section ref={introRef}>
+        <section>
           <HeroVisual />
           <section className={s.banner}>
             {heroConfig.banner} | <span>{heroConfig.since}</span>
