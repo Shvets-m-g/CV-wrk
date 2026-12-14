@@ -1,5 +1,6 @@
 import { animate, motion, useInView, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { mq } from "@/shared/styles/css";
 
 import * as s from "./DecorativeWaves.css";
 
@@ -13,25 +14,28 @@ const getWavePath = (
   index: number,
   phase = 0,
   side: "left" | "right" = "left",
+  parallel = false,
 ) => {
-  const y = 80 + index * 42;
+  const y = 80 + index * (parallel ? 65 : 42);
+  const shapeIndex = index;
+  const horizontalShift = parallel ? index * 55 : 0;
 
-  const wave1 = 82;
-  const wave2 = 34;
-  const wave3 = 108;
+  const wave1 = parallel ? 62 : 82;
+  const wave2 = parallel ? 26 : 34;
+  const wave3 = parallel ? 81 : 108;
 
   if (side === "right") {
     return `
       M 1420 ${y}
 
-      C 1200 ${y + Math.sin(index * 0.8 + phase) * wave1}
-        1190 ${y - Math.cos(index * 0.4 + phase) * wave2}
-        1010 ${y}
+      C ${1200 - horizontalShift} ${y + Math.sin(shapeIndex * 0.8 + phase) * wave1}
+        ${1190 - horizontalShift} ${y - Math.cos(shapeIndex * 0.4 + phase) * wave2}
+        ${1010 - horizontalShift} ${y}
 
-      S 740 ${y + Math.sin(index * 0.65 + phase) * wave3}
-        520 ${y - Math.cos(index * 0.7 + phase) * wave2}
+      S ${740 - horizontalShift} ${y + Math.sin(shapeIndex * 0.65 + phase) * wave3}
+        ${520 - horizontalShift} ${y - Math.cos(shapeIndex * 0.7 + phase) * wave2}
 
-      S 320 ${y + Math.sin(index * 0.9 + phase) * wave1}
+      S ${320 - horizontalShift} ${y + Math.sin(shapeIndex * 0.9 + phase) * wave1}
         20 ${y}
     `;
   }
@@ -39,22 +43,22 @@ const getWavePath = (
   return `
     M 20 ${y}
 
-    C 120 ${y + Math.sin(index * 0.8 + phase) * wave1}
-      250 ${y - Math.cos(index * 0.4 + phase) * wave2}
-      430 ${y}
+    C ${120 + horizontalShift} ${y + Math.sin(shapeIndex * 0.8 + phase) * wave1}
+      ${250 + horizontalShift} ${y - Math.cos(shapeIndex * 0.4 + phase) * wave2}
+      ${430 + horizontalShift} ${y}
 
-    S 700 ${y + Math.sin(index * 0.65 + phase) * wave3}
-      920 ${y - Math.cos(index * 0.7 + phase) * wave2}
+    S ${700 + horizontalShift} ${y + Math.sin(shapeIndex * 0.65 + phase) * wave3}
+      ${920 + horizontalShift} ${y - Math.cos(shapeIndex * 0.7 + phase) * wave2}
 
-    S 1120 ${y + Math.sin(index * 0.9 + phase) * wave1}
+    S ${1120 + horizontalShift} ${y + Math.sin(shapeIndex * 0.9 + phase) * wave1}
       1420 ${y}
   `;
 };
 
-function WaveLine({ index, side, dark, isInView, progress }: { index: number; side: "left" | "right"; dark: boolean; isInView: boolean; progress: MotionValue<number> }) {
+function WaveLine({ index, side, dark, isInView, progress, parallel }: { index: number; side: "left" | "right"; dark: boolean; isInView: boolean; progress: MotionValue<number>; parallel: boolean }) {
   const start = index * 0.055;
   const end = start + 0.55;
-  const current = getWavePath(index, 0, side);
+  const current = getWavePath(index, 0, side, parallel);
   const pathLength = useTransform(progress, [start, end], [0, 1]);
   const opacity = useTransform(progress, [start, start + 0.12, end], dark ? [0, 0.9, 0.8] : [0, 0.55, 0.42]);
   const path = useMotionValue(current);
@@ -63,13 +67,13 @@ function WaveLine({ index, side, dark, isInView, progress }: { index: number; si
     path.set(current);
     if (!isInView) return;
 
-    const controls = animate(path, [current, getWavePath(index, 0.7, side), getWavePath(index, 1.4, side), current], {
+    const controls = animate(path, [current, getWavePath(index, 0.7, side, parallel), getWavePath(index, 1.4, side, parallel), current], {
       duration: 7 + index * 0.35,
       repeat: Infinity,
       ease: "easeInOut",
     });
     return () => controls.stop();
-  }, [current, index, isInView, path, side]);
+  }, [current, index, isInView, parallel, path, side]);
 
   return <>
     <motion.path className={dark ? s.lineSecondaryDark : s.lineSecondary} d={path} style={{ pathLength, opacity }} />
@@ -80,7 +84,16 @@ function WaveLine({ index, side, dark, isInView, progress }: { index: number; si
 export const DecorativeWaves = ({ lines = 2, side = "left", dark = false }: DecorativeWavesProps) => {
   const ref = useRef<HTMLElement | null>(null);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.matchMedia(mq.sm).matches);
   const isInView = useInView(ref, { initial: true });
+
+  useEffect(() => {
+    const media = window.matchMedia(mq.sm);
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const touchMedia = window.matchMedia("(hover: none) and (pointer: coarse)");
@@ -118,7 +131,7 @@ export const DecorativeWaves = ({ lines = 2, side = "left", dark = false }: Deco
         viewBox="0 0 1440 420"
         preserveAspectRatio="none"
       >
-        {Array.from({ length: lines }, (_, index) => <WaveLine key={index} index={index} side={side} dark={dark} isInView={isInView} progress={isTouchDevice ? smoothProgress : scrollYProgress} />)}
+        {Array.from({ length: lines }, (_, index) => <WaveLine key={index} index={index} side={side} dark={dark} isInView={isInView} progress={isTouchDevice ? smoothProgress : scrollYProgress} parallel={isMobile} />)}
       </motion.svg>
     </motion.section>
   );

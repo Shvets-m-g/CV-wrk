@@ -81,7 +81,7 @@ export const lineSecondary = style([
     ...adaptive({
       desktop: { transform: "translateY(8px)" },
       belowDesktop: { transform: "translateY(8px)" },
-      sm: { stroke: "#594fe0", transform: "translateY(42px)" },
+      sm: { stroke: "#594fe0", transform: "translateY(18px)" },
     }),
   },
 ]);
