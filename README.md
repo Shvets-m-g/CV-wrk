@@ -48,5 +48,3 @@ src/
 ```
 
 The portfolio text and contact links live in `src/data/portfolioConfig.ts`.
-# CV-wrk
-# CV-wrk
