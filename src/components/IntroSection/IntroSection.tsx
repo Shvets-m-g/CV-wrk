@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   motion,
@@ -13,9 +13,23 @@ import { heroConfig, transitionConfig } from "../../data/portfolioConfig";
 
 import * as s from "./IntroSection.css";
 import { HeroVisual } from "../HeroScene/HeroVisual";
+import { mq } from "@/shared/styles/css";
 
 function IntroSection() {
-  const { scrollYProgress } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const [isTabletOrSmaller, setIsTabletOrSmaller] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia(mq.tablet).matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia(mq.tablet);
+    const update = () => setIsTabletOrSmaller(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const smoothMobileScroll = useSpring(scrollY, { stiffness: 45, damping: 20, mass: 1 });
+  const mobileY = useTransform(smoothMobileScroll, [0, 600], [0, -60]);
+  const mobileYSecondary = useTransform(smoothMobileScroll, [0, 600], [0, -40]);
   const heroRef = useRef<HTMLElement>(null);
   const introEdgeRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: introEdgeProgress } = useScroll({
@@ -122,7 +136,7 @@ function IntroSection() {
                   ? { duration: 10, repeat: Infinity, ease: "easeInOut" }
                   : { duration: 0 }
               }
-              style={{
+              style={isTabletOrSmaller ? { y: mobileY, opacity: 0.16 } : {
                 x: frontendXFluid,
                 y: frontendYFluid,
                 scale: frontendScale,
@@ -147,7 +161,7 @@ function IntroSection() {
                   ? { duration: 12, repeat: Infinity, ease: "easeInOut" }
                   : { duration: 0 }
               }
-              style={{
+              style={isTabletOrSmaller ? { y: mobileYSecondary, opacity: 0.16 } : {
                 x: frontend2XFluid,
                 y: frontend2YFluid,
                 scale: frontend2Scale,

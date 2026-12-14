@@ -105,8 +105,9 @@ export const hero = style({
     },
 
     sm: {
-      height: `calc(100dvh - ${dvw.sm(94)})`,
-      maxHeight: dvw.sm(580),
+      height: "auto",
+      minHeight: `calc(100svh - ${dvw.sm(94)})`,
+      maxHeight: "none",
       padding: `${dvw.sm(44)} ${dvw.sm(20)} 0`,
       justifyContent: "flex-start",
     },
@@ -118,8 +119,7 @@ export const hero = style({
     },
 
     [landscape.sm]: {
-      height: "100dvh",
-      maxHeight: dvw.sm(680),
+      minHeight: "100svh",
       padding: `${dvw.sm(24)} ${dvw.sm(20)} 0`,
     },
   }),
@@ -285,6 +285,12 @@ const mobileWordDrift = keyframes({
   "66%": { transform: `translate(${dvw.sm(-8)}, ${dvw.sm(5)})` },
 });
 
+const subtleWordDrift = keyframes({
+  "0%, 100%": { transform: "translate(0, 0)" },
+  "33%": { transform: `translate(${dvw.sm(4)}, ${dvw.sm(-2)})` },
+  "66%": { transform: `translate(${dvw.sm(-3)}, ${dvw.sm(2)})` },
+});
+
 export const backgroundWordDrift = style({
   display: "inline-block",
   ...adaptive({
@@ -292,6 +298,7 @@ export const backgroundWordDrift = style({
       animation: `${mobileWordDrift} 16s ease-in-out infinite`,
       willChange: "transform",
     },
+    sm: { animation: `${subtleWordDrift} 22s ease-in-out infinite`, willChange: "transform" },
     "(prefers-reduced-motion: reduce)": { animation: "none" },
   }),
 });
